@@ -1,353 +1,403 @@
 import java.util.*;
-class Account 
+class Room
 {
-    private int accountNumber;
-    private String holderName;
-    private String password;
-    private double balance;
-    public Account(int accountNumber, String holderName, String password, double balance) 
-	{
-        this.accountNumber = accountNumber;
-        this.holderName = holderName;
-        this.password = password;
-        this.balance = balance;
+    private int roomNumber;
+    private String roomType;
+    private double pricePerDay;
+    private boolean booked;
+    private String customerName;
+    private int days;
+    public Room(int roomNumber, String roomType, double pricePerDay)
+    {
+        this.roomNumber = roomNumber;
+        this.roomType = roomType;
+        this.pricePerDay = pricePerDay;
+        this.booked = false;
+        this.customerName = "";
+        this.days = 0;
     }
-    public int getAccountNumber() 
-	{
-        return accountNumber;
+    public int getRoomNumber()
+    {
+        return roomNumber;
     }
-    public String getHolderName() 
-	{
-        return holderName;
+    public String getRoomType()
+    {
+        return roomType;
     }
-    public String getPassword() 
-	{
-        return password;
+    public double getPricePerDay()
+    {
+        return pricePerDay;
     }
-    public double getBalance() 
-	{
-        return balance;
+    public boolean isBooked()
+    {
+        return booked;
     }
-    public void deposit(double amount) 
-	{
-        balance = balance + amount;
+    public String getCustomerName()
+    {
+        return customerName;
     }
-    public boolean withdraw(double amount) 
-	{
-        if (amount <= balance) 
-		{
-            balance = balance - amount;
-            return true;
+    public int getDays()
+    {
+        return days;
+    }
+    public void bookRoom(String customerName, int days)
+    {
+        booked = true;
+        this.customerName = customerName;
+        this.days = days;
+    }
+    public void checkOut()
+    {
+        booked = false;
+        customerName = "";
+        days = 0;
+    }
+    public void displayRoom()
+    {
+        System.out.println();
+        System.out.println("Room Number : " + roomNumber);
+        System.out.println("Room Type : " + roomType);
+        System.out.println("Price Per Day : " + pricePerDay);
+        System.out.println("Status : " + (booked ? "Booked" : "Available"));
+        if(booked)
+        {
+            System.out.println("Customer : " + customerName);
+            System.out.println("Days Booked : " + days);
         }
-        return false;
-    }
-    public void displayAccount() 
-	{
-        System.out.println("Account Number : " + accountNumber);
-        System.out.println("Holder Name    : " + holderName);
-        System.out.println("Balance        : " + balance);
     }
 }
-class Bank 
+class Hotel
 {
-    private ArrayList<Account> accounts;
-    private int nextAccountNumber;
-    public Bank() 
-	{
-        accounts = new ArrayList<>();
-        nextAccountNumber = 1001;
+    private ArrayList<Room> rooms;
+    public Hotel()
+    {
+        rooms = new ArrayList<>();
     }
-    public void createAccount(String holderName, String password, double initialDeposit) 
-	{
-        if (holderName.trim().isEmpty()) 
-		{
-            System.out.println("Holder name cannot be empty.");
-            return;
-        }
-        if (initialDeposit < 0) 
-		{
-            System.out.println("Initial Deposit cannot be negative.");
-            return;
-        }
-        Account account =new Account(nextAccountNumber,holderName,password,initialDeposit);
-        accounts.add(account);
-        System.out.println("\nAccount Created Successfully.");
-        System.out.println("Your Account Number : " + nextAccountNumber);
-        nextAccountNumber++;
-    }
-    public Account login(String holderName, String password) 
-	{
-        for (Account acc : accounts) 
-		{
-            if (acc.getHolderName().equals(holderName)&& acc.getPassword().equals(password)) 
-			{
-                return acc;
+    private Room findRoom(int roomNumber)
+    {
+        for(Room room : rooms)
+        {
+            if(room.getRoomNumber() == roomNumber)
+            {
+                return room;
             }
         }
         return null;
     }
-    private Account findAccount(int accountNumber) 
-	{
-        for (Account acc : accounts) 
-		{
-            if (acc.getAccountNumber() == accountNumber) 
-			{
-                return acc;
+    public boolean roomExists(int roomNumber)
+    {
+        return findRoom(roomNumber) != null;
+    }
+    public void addRoom(int roomNumber, String roomType, double pricePerDay)
+    {
+        if(!(roomType.equalsIgnoreCase("Single") || roomType.equalsIgnoreCase("Double") || roomType.equalsIgnoreCase("Deluxe")))
+        {
+            System.out.println("Invalid Room Type!");
+            return;
+        }
+        if(pricePerDay <= 0)
+        {
+            System.out.println("Invalid Price!");
+            return;
+        }
+        rooms.add(new Room(roomNumber, roomType, pricePerDay));
+        System.out.println("Room Added Successfully.");
+    }
+    public void viewAllRooms()
+    {
+        if(rooms.isEmpty())
+        {
+            System.out.println("No Rooms Available.");
+            return;
+        }
+        for(Room room : rooms)
+        {
+            room.displayRoom();
+        }
+    }
+    public void viewAvailableRooms()
+    {
+        boolean found = false;
+        for(Room room : rooms)
+        {
+            if(!room.isBooked())
+            {
+                room.displayRoom();
+                found = true;
             }
         }
-        return null;
-    }
-    public void deposit(int accountNumber, double amount) 
-	{
-        Account acc = findAccount(accountNumber);
-        if (acc == null) 
-		{
-            System.out.println("Account Not Found.");
-            return;
-        }
-        if (amount <= 0) 
-		{
-            System.out.println("Invalid Amount.");
-            return;
-        }
-        acc.deposit(amount);
-        System.out.println("Deposit Successful.");
-        System.out.println("Current Balance : " + acc.getBalance());
-    }
-    public void withdraw(int accountNumber, double amount) 
-	{
-        Account acc = findAccount(accountNumber);
-        if (acc == null) 
-		{
-            System.out.println("Account Not Found.");
-            return;
-        }
-        if (amount <= 0) 
-		{
-            System.out.println("Invalid Amount.");
-            return;
-        }
-        if (acc.withdraw(amount)) 
-		{
-            System.out.println("Withdrawal Successful.");
-            System.out.println("Current Balance : " + acc.getBalance());
-        } 
-		else 
-		{
-            System.out.println("Insufficient Balance.");
+        if(!found)
+        {
+            System.out.println("No Available Rooms.");
         }
     }
-    public void transfer(int fromAccNo, int toAccNo, double amount) 
-	{
-        if (fromAccNo == toAccNo) 
-		{
-            System.out.println("Cannot transfer to the same account.");
-            return;
+    public void searchRoom(int roomNumber)
+    {
+        Room room = findRoom(roomNumber);
+        if(room == null)
+        {
+            System.out.println("Room Not Found.");
         }
-        Account sender = findAccount(fromAccNo);
-        Account receiver = findAccount(toAccNo);
-        if (sender == null) 
-		{
-            System.out.println("Source Account Not Found.");
-            return;
-        }
-        if (receiver == null) 
-		{
-            System.out.println("Destination Account Not Found.");
-            return;
-        }
-        if (amount <= 0) 
-		{
-            System.out.println("Invalid Amount.");
-            return;
-        }
-        if (sender.withdraw(amount)) 
-		{
-            receiver.deposit(amount);
-            System.out.println("Transfer Successful.");
-            System.out.println("Remaining Balance : " + sender.getBalance());
-        }
-		else 
-		{
-            System.out.println("Insufficient Balance.");
+        else
+        {
+            room.displayRoom();
         }
     }
-    public void searchAccount(int accountNumber) 
-	{
-        Account acc = findAccount(accountNumber);
-        if (acc == null) 
-		{
-            System.out.println("Account Not Found.");
-        }
-		else 
-		{
-            acc.displayAccount();
-        }
-    }
-    public void viewBalance(Account acc) 
-	{
-        System.out.println("Current Balance : " + acc.getBalance());
-    }
-    public void viewMyAccount(Account acc) 
-	{
-        acc.displayAccount();
-    }
-    public void displayTotalAccounts() 
-	{
-        System.out.println("Total Accounts : " + accounts.size());
-    }
-    public void displayAllAccounts() 
-	{
-        if (accounts.isEmpty()) 
-		{
-            System.out.println("No Accounts Available.");
+    public void bookRoom(int roomNumber, String customerName, int days)
+    {
+        Room room = findRoom(roomNumber);
+        if(room == null)
+        {
+            System.out.println("Room Not Found.");
             return;
         }
-        System.out.println("\nALL ACCOUNTS");
-        for (Account acc : accounts) 
-		{
-            acc.displayAccount();
-			System.out.println();
+        if(room.isBooked())
+        {
+            System.out.println("Room Already Booked.");
+            return;
         }
+        if(days <= 0)
+        {
+            System.out.println("Invalid Number of Days.");
+            return;
+        }
+        room.bookRoom(customerName, days);
+        System.out.println("Room Booked Successfully.");
+    }
+    public void checkOut(int roomNumber, String customerName)
+    {
+        Room room = findRoom(roomNumber);
+        if(room == null)
+        {
+            System.out.println("Room Not Found.");
+            return;
+        }
+        if(!room.isBooked())
+        {
+            System.out.println("Room is Already Available.");
+            return;
+        }
+        if(!room.getCustomerName().equals(customerName))
+        {
+            System.out.println("You did not book this room.");
+            return;
+        }
+        double bill = room.getPricePerDay() * room.getDays();
+        System.out.println("\nHOTEL BILL ");
+        System.out.println("Customer Name : " + customerName);
+        System.out.println("Room Number : " + room.getRoomNumber());
+        System.out.println("Room Type : " + room.getRoomType());
+        System.out.println("Days Stayed : " + room.getDays());
+        System.out.println("Price Per Day : " + room.getPricePerDay());
+        System.out.println("");
+        System.out.println("Total Bill : " + bill);
+        System.out.println("");
+        room.checkOut();
+        System.out.println("Check Out Successful.");
+    }
+    public void deleteRoom(int roomNumber)
+    {
+        for(int i = 0; i < rooms.size(); i++)
+        {
+            Room room = rooms.get(i);
+            if(room.getRoomNumber() == roomNumber)
+            {
+                if(room.isBooked())
+                {
+                    System.out.println("Cannot Delete a Booked Room.");
+                    return;
+                }
+                rooms.remove(i);
+                System.out.println("Room Deleted Successfully.");
+                return;
+            }
+        }
+        System.out.println("Room Not Found.");
+    }
+    public void viewMyBookings(String customerName)
+    {
+        boolean found = false;
+        for(Room room : rooms)
+        {
+            if(room.getCustomerName().equals(customerName))
+            {
+                room.displayRoom();
+                System.out.println("Days Stayed : " + room.getDays());
+                found = true;
+            }
+        }
+        if(!found)
+        {
+            System.out.println("No Bookings Found.");
+        }
+    }
+    public void totalRooms()
+    {
+        System.out.println("Total Rooms : " + rooms.size());
+    }
+    public void totalAvailableRooms()
+    {
+        int count = 0;
+        for(Room room : rooms)
+        {
+            if(!room.isBooked())
+            {
+                count++;
+            }
+        }
+        System.out.println("Available Rooms : " + count);
     }
 }
-public class Main 
+public class Main
 {
-    public static void main(String[] args) 
-	{
-        Scanner sc = new Scanner(System.in);
-        Bank bank = new Bank();
-        while (true) 
-		{
-            System.out.println("\nBANK MANAGEMENT SYSTEM");
-            System.out.println("1. Create Account");
+    static Scanner sc = new Scanner(System.in);
+    static Hotel hotel = new Hotel();
+    public static void main(String[] args)
+    {
+        while(true)
+        {
+            System.out.println("\nHOTEL MANAGEMENT SYSTEM");
+            System.out.println("1. Admin Login");
             System.out.println("2. User Login");
-            System.out.println("3. Admin Login");
-            System.out.println("4. Exit");
+            System.out.println("3. Exit");
             System.out.print("Enter Your Choice : ");
             int choice = sc.nextInt();
-            sc.nextLine();
-            switch (choice) 
-			{
+            switch(choice)
+            {
                 case 1:
-                    System.out.print("Enter Holder Name : ");
-                    String name = sc.nextLine();
-                    System.out.print("Create Password : ");
-                    String password = sc.nextLine();
-                    System.out.print("Enter Initial Deposit : ");
-                    double deposit = sc.nextDouble();
-                    bank.createAccount(name, password, deposit);
+                    adminLogin();
                     break;
                 case 2:
-                    System.out.print("Enter Holder Name : ");
-                    String userName = sc.nextLine();
-                    System.out.print("Enter Password : ");
-                    String userPassword = sc.nextLine();
-                    Account user = bank.login(userName, userPassword);
-                    if (user == null) 
-					{
-                        System.out.println("Invalid Login.");
-                        break;
-                    }
-                    System.out.println("Login Successful.");
-                    int userChoice;
-                    do 
-					{
-                        System.out.println("\nUSER MENU");
-                        System.out.println("1. Deposit");
-                        System.out.println("2. Withdraw");
-                        System.out.println("3. Transfer");
-                        System.out.println("4. View Balance");
-                        System.out.println("5. View My Account");
-                        System.out.println("6. Logout");
-                        System.out.print("Enter Choice : ");
-                        userChoice = sc.nextInt();
-                        switch (userChoice) 
-						{
-                            case 1:
-                                System.out.print("Enter Deposit Amount : ");
-                                double dep = sc.nextDouble();
-                                bank.deposit(user.getAccountNumber(), dep);
-                                break;
-                            case 2:
-                                System.out.print("Enter Withdrawal Amount : ");
-                                double wd = sc.nextDouble();
-                                bank.withdraw(user.getAccountNumber(), wd);
-                                break;
-                            case 3:
-                                System.out.print("Enter Receiver Account Number : ");
-                                int receiver = sc.nextInt();
-                                System.out.print("Enter Amount : ");
-                                double amount = sc.nextDouble();
-                                bank.transfer(user.getAccountNumber(),receiver,amount);
-                                break;
-                            case 4:
-                                bank.viewBalance(user);
-                                break;
-                            case 5:
-                                bank.viewMyAccount(user);
-                                break;
-                            case 6:
-                                System.out.println("Logged Out Successfully.");
-                                break;
-                            default:
-                                System.out.println("Invalid Choice.");
-                        }
-                    } while (userChoice != 6);
+                    userLogin();
                     break;
                 case 3:
-                    System.out.print("Enter Admin Name : ");
-                    String adminName = sc.nextLine();
-                    System.out.print("Enter Admin Number : ");
-                    int adminNo = sc.nextInt();
-                    sc.nextLine();
-                    System.out.print("Enter Admin Password : ");
-                    String adminPassword = sc.nextLine();
-                    if (adminName.equals("admin")
-                            && adminNo == 111
-                            && adminPassword.equals("admin")) 
-							{
-                        System.out.println("Admin Login Successful.");
-                        int adminChoice;
-                        do 
-						{
-                            System.out.println("\nADMIN MENU");
-                            System.out.println("1. Search Account");
-                            System.out.println("2. View All Accounts");
-                            System.out.println("3. Total Accounts");
-                            System.out.println("4. Logout");
-                            System.out.print("Enter Choice : ");
-                            adminChoice = sc.nextInt();
-                            switch (adminChoice) 
-							{
-                                case 1:
-                                    System.out.print("Enter Account Number : ");
-                                    int accNo = sc.nextInt();
-                                    bank.searchAccount(accNo);
-                                    break;
-                                case 2:
-                                    bank.displayAllAccounts();
-                                    break;
-                                case 3:
-                                    bank.displayTotalAccounts();
-                                    break;
-                                case 4:
-                                    System.out.println("Admin Logged Out.");
-                                    break;
-                                default:
-                                    System.out.println("Invalid Choice.");
-                            }
-                        } while (adminChoice != 4);
-                    } 
-					else 
-					{
-                        System.out.println("Invalid Admin Login.");
-                    }
+                    System.out.println("Thank You! We Hope You Enjoyed the Stay!");
+                    System.exit(0);
+                default:
+                    System.out.println("Invalid Choice.");
+            }
+        }
+    }
+    static void adminLogin()
+    {
+        sc.nextLine();
+        System.out.print("Enter Admin Username : ");
+        String username = sc.nextLine();
+        System.out.print("Enter Admin Password : ");
+        String password = sc.nextLine();
+        if(username.equals("admin") && password.equals("1234"))
+        {
+            System.out.println("Admin Login Successful.");
+            adminMenu();
+        }
+        else
+        {
+            System.out.println("Invalid Username or Password.");
+        }
+    }
+    static void userLogin()
+    {
+        sc.nextLine();
+        System.out.print("Enter Your Name : ");
+        String customer = sc.nextLine().trim();
+        if(customer.isEmpty())
+        {
+            System.out.println("Name Cannot Be Empty.");
+            return;
+        }
+        userMenu(customer);
+    }
+    static void adminMenu()
+    {
+        while(true)
+        {
+            System.out.println("\nADMIN MENU");
+            System.out.println("1. Add Room");
+            System.out.println("2. View All Rooms");
+            System.out.println("3. Search Room");
+            System.out.println("4. Delete Room");
+            System.out.println("5. Total Rooms");
+            System.out.println("6. Logout");
+            System.out.print("Enter Your Choice : ");
+            int choice = sc.nextInt();
+            switch(choice)
+            {
+                case 1:
+                    System.out.print("Enter Room Number : ");
+int roomNo = sc.nextInt();
+if(hotel.roomExists(roomNo))
+{
+System.out.println("Room Number Already Exists!");
+break;
+}
+sc.nextLine();  
+System.out.print("Enter Room Type (Single/Double/Deluxe) : ");
+String type = sc.nextLine();
+System.out.print("Enter Price Per Day : ");
+double price = sc.nextDouble();
+hotel.addRoom(roomNo, type, price);
+                    break;
+                case 2:
+                    hotel.viewAllRooms();
+                    break;
+                case 3:
+                    System.out.print("Enter Room Number : ");
+                    hotel.searchRoom(sc.nextInt());
                     break;
                 case 4:
-                    System.out.println("Thank You Visit Again!");
-                    sc.close();
-                    System.exit(0);
+                    System.out.print("Enter Room Number : ");
+                    hotel.deleteRoom(sc.nextInt());
+                    break;
+                case 5:
+                    hotel.totalRooms();
+                    break;
+                case 6:
+                    System.out.println("Admin Logged Out.");
+                    return;
+                default:
+                    System.out.println("Invalid Choice.");
+            }
+        }
+    }
+    static void userMenu(String customer)
+    {
+        while(true)
+        {
+            System.out.println("\nUSER MENU");
+            System.out.println("1. View Available Rooms");
+            System.out.println("2. Book Room");
+            System.out.println("3. Check Out");
+            System.out.println("4. Search Room");
+            System.out.println("5. View My Bookings");
+            System.out.println("6. Logout");
+            System.out.print("Enter Your Choice : ");
+            int choice = sc.nextInt();
+            switch(choice)
+            {
+                case 1:
+                    hotel.viewAvailableRooms();
+                    break;
+                case 2:
+                    System.out.print("Enter Room Number : ");
+int roomNo = sc.nextInt();
+System.out.print("Enter Number of Days : ");
+int days = sc.nextInt();
+hotel.bookRoom(roomNo, customer, days);
+                    break;
+                case 3:
+                    System.out.print("Enter Room Number : ");
+                    hotel.checkOut(sc.nextInt(), customer);
+                    break;
+                case 4:
+                    System.out.print("Enter Room Number : ");
+                    hotel.searchRoom(sc.nextInt());
+                    break;
+                case 5:
+                    hotel.viewMyBookings(customer);
+                    break;
+                case 6:
+                    System.out.println("Logged Out Successfully.");
+                    return;
                 default:
                     System.out.println("Invalid Choice.");
             }
